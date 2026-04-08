@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Functionality</title>
+    <style>
+        body { background: #000; color: #fff; padding: 2rem; font-family: Arial; }
+        textarea { 
+            width: 100%; 
+            padding: 1rem; 
+            background: rgba(255,255,255,0.1); 
+            border: 1px solid rgba(255,255,255,0.3); 
+            color: #fff; 
+            cursor: text;
+            caret-color: #fff;
+        }
+        button { padding: 1rem; margin: 1rem; cursor: pointer; }
+        .recording { background: red !important; }
+    </style>
+</head>
+<body>
+    <h1>Functionality Test</h1>
+    
+    <h2>1. Textarea Cursor Test</h2>
+    <textarea placeholder="Click here - cursor should appear" rows="3"></textarea>
+    
+    <h2>2. Voice Input Test</h2>
+    <button id="micBtn">🎤 Click to Test Voice</button>
+    <input type="text" id="voiceResult" placeholder="Voice result will appear here" style="width: 100%; padding: 0.5rem; margin-top: 1rem;">
+    
+    <div id="status" style="margin-top: 1rem; color: #ccc;"></div>
+
+    <script>
+        // Test voice functionality
+        const micBtn = document.getElementById('micBtn');
+        const voiceResult = document.getElementById('voiceResult');
+        const status = document.getElementById('status');
+        
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+        
+        if (SpeechRecognition) {
+            status.textContent = '✅ Speech Recognition supported';
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                micBtn.classList.add('recording');
+                micBtn.textContent = '🔴 Recording... Click to stop';
+                status.textContent = '🎤 Listening...';
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                micBtn.classList.remove('recording');
+                micBtn.textContent = '🎤 Click to Test Voice';
+                status.textContent = '✅ Ready for voice input';
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                voiceResult.value = transcript;
+                status.textContent = '✅ Voice captured: ' + transcript;
+            };
+            
+            recognition.onerror = (event) => {
+                isRecording = false;
+                micBtn.classList.remove('recording');
+                micBtn.textContent = '🎤 Click to Test Voice';
+                status.textContent = '❌ Error: ' + event.error;
+            };
+            
+            micBtn.addEventListener('click', () => {
+                if (isRecording) {
+                    recognition.stop();
+                } else {
+                    try {
+                        recognition.start();
+                    } catch (error) {
+                        status.textContent = '❌ Failed to start: ' + error.message;
+                    }
+                }
+            });
+        } else {
+            status.textContent = '❌ Speech Recognition not supported';
+            micBtn.disabled = true;
+        }
+    </script>
+</body>
+</html>
